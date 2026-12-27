@@ -58,6 +58,13 @@ public class GameStage extends Stage implements PlayerObserver {
 
     private static final int WAVE_OVER_MONEY_ADDITION = 210;
     private static final int WAVE_OVER_MONEY_MULTIPLIER = 10;
+    private static final int CATCH_UP_LIFE_THRESHOLD = 10;
+    private static final int CATCH_UP_LOW_MONEY_THRESHOLD = 650;
+    private static final int MAX_CATCH_UP_BONUS = 220;
+    private static final int RICH_MONEY_THRESHOLD = 2000;
+    private static final int RICH_MONEY_PENALTY_DIVISOR = 8;
+    private static final int MAX_RICH_PENALTY = 260;
+    private static final int MIN_WAVE_OVER_MONEY = 100;
     private LevelStateManager levelStateManager;
     private GameUIStateManager uiStateManager;
     private Level level;
@@ -246,7 +253,7 @@ public class GameStage extends Stage implements PlayerObserver {
         levelStateManager.setState(LevelState.WAVE_COMPLETED);
 
         player.completeCommandPointWave();
-        int money = (int) (WAVE_OVER_MONEY_MULTIPLIER * (float) level.getCurrentWave()) + WAVE_OVER_MONEY_ADDITION;
+        int money = calculateWaveOverMoney(level.getCurrentWave(), player.getLives(), player.getMoney());
         player.giveMoney(money);
         player.setWaveCount(player.getWaveCount() + 1);
         if (isLevelComplete()) {
@@ -274,6 +281,18 @@ public class GameStage extends Stage implements PlayerObserver {
             cooldown.setRunning(combatActive);
         }
         globalSupportCooldown.setRunning(combatActive);
+    }
+
+    static int calculateWaveOverMoney(int wave, int lives, int money) {
+
+        int baseMoney = (int) (WAVE_OVER_MONEY_MULTIPLIER * (float) wave) + WAVE_OVER_MONEY_ADDITION;
+        int lowLivesBonus = Math.max(0, CATCH_UP_LIFE_THRESHOLD - lives) * 18;
+        int lowMoneyBonus = Math.max(0, CATCH_UP_LOW_MONEY_THRESHOLD - money) / 4;
+        int catchUpBonus = Math.min(MAX_CATCH_UP_BONUS, lowLivesBonus + lowMoneyBonus);
+        int richPenalty = Math.min(MAX_RICH_PENALTY,
+            Math.max(0, money - RICH_MONEY_THRESHOLD) / RICH_MONEY_PENALTY_DIVISOR);
+
+        return Math.max(MIN_WAVE_OVER_MONEY, baseMoney + catchUpBonus - richPenalty);
     }
 
     private void levelComplete() {
