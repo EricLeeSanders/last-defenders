@@ -9,7 +9,7 @@
       "delay": 0.8
     },
     {
-      "name": "Humvee",
+      "name": "Tank",
       "armor": true,
       "cost": 19,
       "level": 16,
@@ -17,7 +17,7 @@
       "delay": 0.1
     },
     {
-      "name": "Humvee",
+      "name": "Tank",
       "armor": true,
       "cost": 19,
       "level": 16,

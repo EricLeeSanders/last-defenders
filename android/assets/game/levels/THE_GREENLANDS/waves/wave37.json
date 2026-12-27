@@ -6,7 +6,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.2
+      "delay": 0.1661
     },
     {
       "name": "Humvee",
@@ -14,7 +14,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.2
+      "delay": 0.1661
     },
     {
       "name": "Humvee",
@@ -22,7 +22,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.2
+      "delay": 0.1661
     },
     {
       "name": "Rifle",
@@ -30,7 +30,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.2
+      "delay": 0.1661
     },
     {
       "name": "Tank",
@@ -38,7 +38,7 @@
       "cost": 75,
       "level": 20,
       "weight": 3,
-      "delay": 0.7
+      "delay": 0.5814
     },
     {
       "name": "RocketLauncher",
@@ -46,7 +46,7 @@
       "cost": 16,
       "level": 12,
       "weight": 3,
-      "delay": 0.6
+      "delay": 0.4983
     },
     {
       "name": "RocketLauncher",
@@ -54,7 +54,7 @@
       "cost": 16,
       "level": 12,
       "weight": 3,
-      "delay": 0.6
+      "delay": 0.4983
     },
     {
       "name": "RocketLauncher",
@@ -62,7 +62,7 @@
       "cost": 11,
       "level": 9,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.2491
     },
     {
       "name": "Humvee",
@@ -70,7 +70,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.2
+      "delay": 0.1661
     },
     {
       "name": "Tank",
@@ -78,7 +78,7 @@
       "cost": 75,
       "level": 20,
       "weight": 3,
-      "delay": 0.7
+      "delay": 0.5814
     },
     {
       "name": "MachineGun",
@@ -86,7 +86,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.5
+      "delay": 0.4152
     },
     {
       "name": "Humvee",
@@ -94,7 +94,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.2
+      "delay": 0.1661
     },
     {
       "name": "FlameThrower",
@@ -102,7 +102,7 @@
       "cost": 13,
       "level": 8,
       "weight": 1,
-      "delay": 0.1
+      "delay": 0.083
     },
     {
       "name": "MachineGun",
@@ -110,7 +110,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.5
+      "delay": 0.4152
     }
   ]
 }
