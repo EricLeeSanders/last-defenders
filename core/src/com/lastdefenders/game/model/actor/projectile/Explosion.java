@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Pool;
 import com.lastdefenders.game.helper.Damage;
 import com.lastdefenders.game.model.actor.GameActor;
 import com.lastdefenders.game.model.actor.interfaces.Attacker;
+import com.lastdefenders.game.model.actor.support.CombatSupportActor;
 import com.lastdefenders.game.service.factory.ProjectileFactory.ProjectilePool;
 import com.lastdefenders.sound.LDSound;
 import com.lastdefenders.sound.SoundPlayer;
@@ -54,6 +55,9 @@ public class Explosion extends GameActor implements Pool.Poolable {
         this.setPositionCenter(posCenter);
         Group targetGroup = attacker.getEnemyGroup();
         Damage.dealExplosionDamage(attacker, radius, posCenter, targetGroup.getChildren());
+        if (attacker instanceof CombatSupportActor) {
+            ((CombatSupportActor) attacker).onExplosion(posCenter, radius);
+        }
 
         return this;
     }

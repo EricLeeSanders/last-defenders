@@ -44,6 +44,8 @@ public abstract class Tower extends CombatActor {
     private TowerPool<? extends Tower> pool;
 
     private GenericGroup<Enemy> targetGroup;
+    private float damageReduction;
+    private float damageReductionRemaining;
 
     public Tower(TextureRegion textureRegion, Dimension textureSize, TowerPool<? extends Tower> pool,
         GenericGroup<Enemy> targetGroup, Vector2 gunPos, TextureRegion rangeRegion,
@@ -141,6 +143,10 @@ public abstract class Tower extends CombatActor {
 
         super.act(delta);
         stateManager.update(delta);
+        damageReductionRemaining = Math.max(0, damageReductionRemaining - delta);
+        if (damageReductionRemaining == 0) {
+            damageReduction = 0;
+        }
     }
 
     @Override
@@ -152,6 +158,22 @@ public abstract class Tower extends CombatActor {
         speedIncreaseEnabled = false;
         attackIncreaseEnabled = false;
         this.setShowRange(false);
+        damageReduction = 0;
+        damageReductionRemaining = 0;
+    }
+
+    @Override
+    public void takeDamage(float damage) {
+        super.takeDamage(damage * (1f - damageReduction));
+    }
+
+    public void applyDamageReduction(float reduction, float durationSeconds) {
+        damageReduction = Math.max(damageReduction, Math.max(0, Math.min(1, reduction)));
+        damageReductionRemaining = Math.max(damageReductionRemaining, durationSeconds);
+    }
+
+    public float getDamageReduction() {
+        return damageReduction;
     }
 
     public void deadState() {

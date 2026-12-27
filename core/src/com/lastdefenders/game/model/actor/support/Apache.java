@@ -1,10 +1,10 @@
 package com.lastdefenders.game.model.actor.support;
 
-import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.DelayAction;
 import com.badlogic.gdx.scenes.scene2d.actions.MoveToAction;
@@ -12,6 +12,11 @@ import com.badlogic.gdx.scenes.scene2d.actions.SequenceAction;
 import com.badlogic.gdx.utils.Align;
 import com.lastdefenders.game.model.actor.ai.TowerAI;
 import com.lastdefenders.game.model.actor.ai.towerai.ClosestEnemyAI;
+import com.lastdefenders.game.model.actor.combat.enemy.Enemy;
+import com.lastdefenders.game.model.actor.combat.enemy.EnemyTank;
+import com.lastdefenders.game.helper.CollisionDetection;
+import com.lastdefenders.game.model.actor.interfaces.ArmorPiercing;
+import com.lastdefenders.game.model.command.CommandPointConfig.SupportConfig;
 import com.lastdefenders.game.model.actor.groups.EnemyGroup;
 import com.lastdefenders.game.model.actor.interfaces.Targetable;
 import com.lastdefenders.game.model.actor.projectile.Bullet;
@@ -27,13 +32,10 @@ import com.lastdefenders.util.datastructures.Dimension;
 import com.lastdefenders.util.datastructures.pool.LDVector2;
 import com.lastdefenders.util.UtilPool;
 
-public class Apache extends CombatSupportActor {
+public class Apache extends CombatSupportActor implements ArmorPiercing {
 
-    static final float TIME_ACTIVE_LIMIT = 10f;
     private static final float FRAME_DURATION = 0.05f;
     private static final float ATTACK_SPEED = 0.2f;
-    private static final float RANGE = 125f;
-    private static final float ATTACK = 5f;
     private static final float MOVE_SPEED = 200f;
     private static final Dimension BULLET_SIZE = new Dimension(5, 5);
     private static final Vector2 GUN_POS = UtilPool.getVector2(0, 0);
@@ -46,19 +48,23 @@ public class Apache extends CombatSupportActor {
     private TowerAI ai = new ClosestEnemyAI();
     private Animation<TextureRegion> movementAnimation;
     private float movementAnimationStateTime;
+    private final float activeDuration;
+    private final boolean prioritizeTanks;
 
     public Apache(SupportActorPool<Apache> pool, EnemyGroup enemyGroup,
         ProjectileFactory projectileFactory, TextureRegion stationaryTextureRegion,
-        TextureRegion[] textureRegions, TextureRegion rangeTexture, SoundPlayer soundPlayer) {
+        TextureRegion[] textureRegions, TextureRegion rangeTexture, SoundPlayer soundPlayer,
+        SupportConfig config) {
 
-        super(pool, enemyGroup, stationaryTextureRegion, TEXTURE_SIZE, rangeTexture, RANGE, ATTACK,
-            GUN_POS);
+        super(pool, enemyGroup, stationaryTextureRegion, TEXTURE_SIZE, rangeTexture, config, GUN_POS);
         this.soundPlayer = soundPlayer;
         this.projectileFactory = projectileFactory;
 
         movementAnimation = new Animation<>(FRAME_DURATION, textureRegions);
         movementAnimation.setPlayMode(Animation.PlayMode.LOOP);
         attackCounter = ATTACK_SPEED;
+        activeDuration = config.durationSeconds;
+        prioritizeTanks = config.prioritizeTanks;
 
     }
 
@@ -88,7 +94,7 @@ public class Apache extends CombatSupportActor {
      * <ol>
      *  <li>{@link MoveToAction} - Move to the destination</li>
      *  <li>{@link LDOneTimeAction} - set ready to attack</li>
-     *  <li>{@link DelayAction} - Delay for {@value TIME_ACTIVE_LIMIT} seconds</li>
+     *  <li>{@link DelayAction} - Remain on station for the configured duration</li>
      *  <li>{@link LDOneTimeAction} - exit stage</li>
      * </ol>
      *
@@ -110,7 +116,7 @@ public class Apache extends CombatSupportActor {
                 setReadyToAttack(true);
             }
         });
-        sequenceAction.addAction(Actions.delay(TIME_ACTIVE_LIMIT));
+        sequenceAction.addAction(Actions.delay(activeDuration));
         sequenceAction.addAction(new LDOneTimeAction() {
             @Override
             public void action() {
@@ -185,11 +191,25 @@ public class Apache extends CombatSupportActor {
         soundPlayer.play(LDSound.Type.HELICOPTER_HOVER);
     }
 
-    /**
-     * Find a target using TowerAIType First Enemy
-     */
     private Targetable findTarget() {
-
+        if (prioritizeTanks) {
+            Enemy bestTank = null;
+            for (Actor actor : getEnemyGroup().getChildren()) {
+                if (!(actor instanceof EnemyTank)) {
+                    continue;
+                }
+                EnemyTank enemy = (EnemyTank) actor;
+                if (!enemy.isDead() && enemy.isActive()
+                    && CollisionDetection.shapesIntersect(enemy.getBody(), getRangeShape())
+                    && (bestTank == null
+                    || enemy.getLengthToEnd() < bestTank.getLengthToEnd())) {
+                    bestTank = enemy;
+                }
+            }
+            if (bestTank != null) {
+                return bestTank;
+            }
+        }
         return ai.findTarget(this, getEnemyGroup().getChildren());
     }
 
