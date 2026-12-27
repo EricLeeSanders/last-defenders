@@ -24,8 +24,6 @@ import com.lastdefenders.util.UtilPool;
 
 public class LandMine extends CombatSupportActor implements IRocket {
 
-    public static final float COOLDOWN_TIME = 10;
-    public static final int COST = 200;
     private static final float ATTACK = 15f;
     private static final float RANGE = 75;
     private static final Vector2 GUN_POS = UtilPool.getVector2(0, 0);
@@ -60,12 +58,6 @@ public class LandMine extends CombatSupportActor implements IRocket {
                 }
             }
         }
-    }
-
-    @Override
-    public int getCost() {
-
-        return COST;
     }
 
 

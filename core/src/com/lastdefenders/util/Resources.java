@@ -40,6 +40,7 @@ import com.lastdefenders.game.model.actor.combat.tower.TowerRifle;
 import com.lastdefenders.game.model.actor.combat.tower.TowerRocketLauncher;
 import com.lastdefenders.game.model.actor.combat.tower.TowerSniper;
 import com.lastdefenders.game.model.actor.combat.tower.TowerTank;
+import com.lastdefenders.game.model.command.CommandPointConfig;
 import com.lastdefenders.levelselect.LevelName;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -60,6 +61,7 @@ public class Resources {
 
     private static final String ENEMY_WEIGHTS_LOC = "game/levels/wave_generator/enemy-weights.json";
     private static final String WAVE_GENERATOR_METADATA_LOC = "game/levels/wave_generator/wave-generator-metadata.json";
+    private static final String COMMAND_POINT_CONFIG_LOC = "game/support/command-points.json";
 
     private static ShapeRenderer shapeRenderer;
     private float gameSpeed = 1;
@@ -75,6 +77,7 @@ public class Resources {
     private Map<String, Array<AtlasRegion>> loadedAtlasRegions = new HashMap<>();
     private Map<Class, TowerAttributes> towerAttributes = new HashMap<>();
     private Map<Class, EnemyAttributes> enemyAttributes = new HashMap<>();
+    private CommandPointConfig commandPointConfig;
 
     public Resources() {
 
@@ -121,6 +124,7 @@ public class Resources {
         Texture.setAssetManager(manager);
 
         loadCombatActorAttributes();
+        loadCommandPointConfig();
     }
 
     public static ShapeRenderer getShapeRenderer() {
@@ -234,6 +238,15 @@ public class Resources {
         }
 
         Logger.info("Resources: combat actor attributes loaded");
+    }
+
+    private void loadCommandPointConfig() {
+        commandPointConfig = new Json().fromJson(CommandPointConfig.class,
+            Gdx.files.internal(COMMAND_POINT_CONFIG_LOC));
+    }
+
+    public CommandPointConfig getCommandPointConfig() {
+        return commandPointConfig;
     }
 
     public TowerAttributes getTowerAttribute(Class<? extends Tower> clazz){

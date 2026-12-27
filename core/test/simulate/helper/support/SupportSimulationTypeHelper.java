@@ -8,18 +8,15 @@ import com.lastdefenders.game.model.Player;
 import com.lastdefenders.game.model.actor.combat.enemy.Enemy;
 import com.lastdefenders.game.model.actor.combat.enemy.EnemyTank;
 import com.lastdefenders.game.model.actor.combat.tower.Tower;
-import com.lastdefenders.game.model.actor.support.AirStrike;
 import com.lastdefenders.game.model.actor.support.Apache;
 import com.lastdefenders.game.model.actor.support.LandMine;
 import com.lastdefenders.game.model.actor.support.SupportActor;
-import com.lastdefenders.game.model.actor.support.SupportActorCooldown;
 import com.lastdefenders.game.model.actor.support.supplydrop.SupplyDrop;
 import com.lastdefenders.game.service.actorplacement.SupportActorPlacement;
 import com.lastdefenders.game.service.validator.SupportActorValidator;
 import com.lastdefenders.game.service.validator.ValidationResponseEnum;
 import com.lastdefenders.util.Resources;
 import com.lastdefenders.util.datastructures.pool.LDVector2;
-import java.util.HashMap;
 import java.util.Map;
 import simulate.state.WaveState;
 import simulate.state.support.ApacheState;
@@ -30,7 +27,6 @@ import testutil.TestUtil;
 public class SupportSimulationTypeHelper {
 
     private GameStage gameStage;
-    private Player player;
     private SupportActorPlacement supportActorPlacement;
 
     private static final int MAX_LANDMINES = 1;
@@ -42,7 +38,7 @@ public class SupportSimulationTypeHelper {
     private static final int MIN_NUM_OF_ENEMIES_FOR_APACHE = 5;
     private static final float ENEMY_DISTANCE_FOR_APACHE_MOD = (2/3f);
 
-    private Map<Class<? extends SupportActor>, SupportActorValidator> supportActorValidatorMap = new HashMap<>();
+    private Map<Class<? extends SupportActor>, SupportActorValidator> supportActorValidatorMap;
 
 
     private final float minEnemyDistanceForLandmine;
@@ -56,7 +52,6 @@ public class SupportSimulationTypeHelper {
     public SupportSimulationTypeHelper(GameStage gameStage, Player player) {
 
         this.gameStage = gameStage;
-        this.player = player;
         this.supportActorPlacement = gameStage.getSupportActorPlacement();
 
         minEnemyDistanceForLandmine = gameStage.getMap().getPathDistance() * ENEMY_DISTANCE_FOR_LANDMINE_MOD;
@@ -64,39 +59,7 @@ public class SupportSimulationTypeHelper {
 
         airStrikeSimulationHelper = new AirStrikeSimulationHelper(gameStage, player);
 
-        initSupportActorValidators();
-    }
-
-    private void initSupportActorValidators(){
-
-        SupportActorCooldown apacheCooldown = createSupportActorCooldown(Apache.COOLDOWN_TIME);
-        SupportActorCooldown airStrikeCooldown = createSupportActorCooldown(AirStrike.COOLDOWN_TIME);
-        SupportActorCooldown landMineCooldown = createSupportActorCooldown(LandMine.COOLDOWN_TIME);
-        SupportActorCooldown supplyDropCooldown = createSupportActorCooldown(SupplyDrop.COOLDOWN_TIME);
-
-        supportActorValidatorMap.put(Apache.class, createSupportActorValidator(Apache.COST, apacheCooldown));
-        supportActorValidatorMap.put(
-            AirStrike.class, createSupportActorValidator(AirStrike.COST, airStrikeCooldown));
-        supportActorValidatorMap.put(LandMine.class, createSupportActorValidator(LandMine.COST, landMineCooldown));
-        supportActorValidatorMap.put(SupplyDrop.class, createSupportActorValidator(SupplyDrop.COST, supplyDropCooldown));
-
-        this.gameStage.getActorGroups().getCooldownGroup().addActor(apacheCooldown);
-        this.gameStage.getActorGroups().getCooldownGroup().addActor(airStrikeCooldown);
-        this.gameStage.getActorGroups().getCooldownGroup().addActor(landMineCooldown);
-        this.gameStage.getActorGroups().getCooldownGroup().addActor(supplyDropCooldown);
-    }
-
-    private SupportActorCooldown createSupportActorCooldown(float cooldownTime){
-        SupportActorCooldown cooldown = new SupportActorCooldown(cooldownTime);
-
-        return cooldown;
-    }
-
-    private SupportActorValidator createSupportActorValidator(int cost, SupportActorCooldown cooldown){
-
-        SupportActorValidator validator = new SupportActorValidator(cost, cooldown, player);
-
-        return validator;
+        supportActorValidatorMap = gameStage.getSupportActorValidatorMap();
     }
 
     public void handleSupportLandmine(){
@@ -105,8 +68,6 @@ public class SupportSimulationTypeHelper {
 
         if (validator.canCreateSupportActor() == ValidationResponseEnum.OK && shouldPlaceLandmine()) {
             placeLandmine();
-            player.spendMoney(LandMine.COST);
-            validator.beginCooldown();
         }
     }
 
@@ -120,8 +81,6 @@ public class SupportSimulationTypeHelper {
                 supportActorPlacement.setPlacement(new LDVector2(supplyDropLoc));
                 currentWaveState.addSupportState(new SupplyDropState(new Vector2(supplyDropLoc)));
                 supportActorPlacement.finish();
-                player.spendMoney(SupplyDrop.COST);
-                validator.beginCooldown();
             }
         }
     }
@@ -137,8 +96,6 @@ public class SupportSimulationTypeHelper {
                 supportActorPlacement.setPlacement(new LDVector2(apacheLoc));
                 currentWaveState.addSupportState(new ApacheState(new Vector2(apacheLoc)));
                 supportActorPlacement.finish();
-                player.spendMoney(Apache.COST);
-                validator.beginCooldown();
             }
         }
     }

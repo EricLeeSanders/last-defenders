@@ -9,11 +9,12 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Audio;
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.lastdefenders.game.model.Player;
 import com.lastdefenders.game.model.actor.support.AirStrike;
-import com.lastdefenders.game.model.actor.support.AirStrikeTest;
 import com.lastdefenders.game.service.actorplacement.SupportActorPlacement;
 import com.lastdefenders.game.service.validator.ValidationResponseEnum;
 import com.lastdefenders.game.ui.state.GameUIStateManager;
@@ -23,6 +24,7 @@ import com.lastdefenders.game.ui.view.SupportView;
 import com.lastdefenders.sound.SoundPlayer;
 import com.lastdefenders.util.datastructures.pool.LDVector2;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -30,6 +32,9 @@ import org.junit.jupiter.api.Test;
  */
 
 public class SupportPresenterTest {
+
+    private static Audio previousAudio;
+    private static Files previousFiles;
 
     GameUIStateManager uiStateManager = mock(GameUIStateManager.class);
     Player player = mock(Player.class);
@@ -49,6 +54,16 @@ public class SupportPresenterTest {
     public static void initSupportPresenterTest() {
 
         Gdx.app = mock(Application.class);
+        previousAudio = Gdx.audio;
+        previousFiles = Gdx.files;
+        Gdx.audio = mock(Audio.class);
+        Gdx.files = mock(Files.class);
+    }
+
+    @AfterAll
+    public static void restoreGdxServices() {
+        Gdx.audio = previousAudio;
+        Gdx.files = previousFiles;
     }
 
     /**
@@ -72,13 +87,13 @@ public class SupportPresenterTest {
     }
 
     /**
-     * Unsuccessfully create an airstrike - Not enough money
+     * Unsuccessfully create an airstrike - Not enough Support Points
      */
     @Test
-    public void airStrikeInsufficientMoney() {
+    public void airStrikeInsufficientPoints() {
 
         SupportPresenter supportPresenter = createSupportPresenter();
-        doReturn(ValidationResponseEnum.INSUFFICIENT_MONEY).when(supportActorPlacement).canCreateSupport(eq(AirStrike.class));
+        doReturn(ValidationResponseEnum.INSUFFICIENT_COMMAND_POINTS).when(supportActorPlacement).canCreateSupport(eq(AirStrike.class));
         doReturn(true).when(supportActorPlacement).supportActorValidState();
         doReturn(GameUIState.SUPPORT).when(uiStateManager).getState();
 
@@ -184,18 +199,16 @@ public class SupportPresenterTest {
 
         SupportPresenter supportPresenter = createSupportPresenter();
 
-        AirStrike airStrike = new AirStrikeTest().createAirStrike();
-
         doReturn(ValidationResponseEnum.OK).when(supportActorPlacement).canCreateSupport(eq(AirStrike.class));
         doReturn(true).when(supportActorPlacement).supportActorValidState();
-        doReturn(airStrike).when(supportActorPlacement).getCurrentSupportActor();
 
         doReturn(GameUIState.PLACING_SUPPORT).when(uiStateManager).getState();
 
         supportPresenter.setView(supportView);
         supportPresenter.finishPlacement();
 
-        verify(player, times(1)).spendMoney(eq(airStrike.getCost()));
+        verify(player, never()).spendMoney(any(Integer.class));
+        verify(player, never()).spendCommandPoints(any(Integer.class));
         verify(supportActorPlacement, times(1)).finish();
         verify(uiStateManager, times(1)).setStateReturn();
 
@@ -216,6 +229,7 @@ public class SupportPresenterTest {
         supportPresenter.finishPlacement();
 
         verify(player, never()).spendMoney(any(Integer.class));
+        verify(player, never()).spendCommandPoints(any(Integer.class));
         verify(supportActorPlacement, never()).finish();
         verify(uiStateManager, never()).setStateReturn();
 
@@ -236,6 +250,7 @@ public class SupportPresenterTest {
         supportPresenter.finishPlacement();
 
         verify(player, never()).spendMoney(any(Integer.class));
+        verify(player, never()).spendCommandPoints(any(Integer.class));
         verify(supportActorPlacement, never()).finish();
         verify(uiStateManager, never()).setStateReturn();
     }

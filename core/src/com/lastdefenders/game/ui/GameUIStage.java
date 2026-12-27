@@ -192,7 +192,7 @@ public class GameUIStage extends Stage implements GameUIStateObserver {
         if(resources.getUserPreferences().getShowTutorialTips()) {
             TutorialPresenter tutorialPresenter = new TutorialPresenter(hudPresenter, resources, pathDisplayer);
             TutorialView tutorialView = new TutorialView(tutorialPresenter,
-                resources.getAsset(Resources.TUTORIAL_ATLAS, TextureAtlas.class));
+                resources.getAsset(Resources.TUTORIAL_ATLAS, TextureAtlas.class), resources);
             addActor(tutorialView);
             tutorialPresenter.setView(tutorialView);
             tutorialPresenter.showNextTip();

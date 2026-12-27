@@ -3,10 +3,7 @@ package com.lastdefenders.game.ui.presenter;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.lastdefenders.game.model.Player;
 import com.lastdefenders.game.model.actor.support.AirStrike;
-import com.lastdefenders.game.model.actor.support.Apache;
-import com.lastdefenders.game.model.actor.support.LandMine;
 import com.lastdefenders.game.model.actor.support.SupportActor;
-import com.lastdefenders.game.model.actor.support.supplydrop.SupplyDrop;
 import com.lastdefenders.game.service.actorplacement.SupportActorPlacement;
 import com.lastdefenders.game.service.validator.ValidationResponseEnum;
 import com.lastdefenders.game.ui.state.GameUIStateManager;
@@ -14,17 +11,14 @@ import com.lastdefenders.game.ui.state.GameUIStateManager.GameUIState;
 import com.lastdefenders.game.ui.state.GameUIStateObserver;
 import com.lastdefenders.game.ui.view.interfaces.ISupportView;
 import com.lastdefenders.game.ui.view.interfaces.MessageDisplayer;
-import com.lastdefenders.sound.AudioManager;
 import com.lastdefenders.sound.LDSound;
 import com.lastdefenders.sound.SoundPlayer;
 import com.lastdefenders.util.Logger;
 import com.lastdefenders.util.datastructures.pool.LDVector2;
 import com.lastdefenders.util.UtilPool;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
- * Presenter for Enlist. Handles enlisting towers
+ * Handles support availability and placement.
  *
  * @author Eric
  */
@@ -36,7 +30,6 @@ public class SupportPresenter implements GameUIStateObserver {
     private ISupportView view;
     private SoundPlayer soundPlayer;
     private MessageDisplayer messageDisplayer;
-    private Map<Class<?>, Integer> supportCosts = new HashMap<>();
     private Viewport gameViewport;
 
 
@@ -51,19 +44,10 @@ public class SupportPresenter implements GameUIStateObserver {
         this.supportActorPlacement = supportActorPlacement;
         this.messageDisplayer = messageDisplayer;
         this.gameViewport = gameViewport;
-        initSupportCostsMap();
-    }
-
-    private void initSupportCostsMap() {
-
-        supportCosts.put(Apache.class, Apache.COST);
-        supportCosts.put(LandMine.class, LandMine.COST);
-        supportCosts.put(AirStrike.class, AirStrike.COST);
-        supportCosts.put(SupplyDrop.class, SupplyDrop.COST);
     }
 
     /**
-     * Set the view for enlisting
+     * Set the support view
      */
     public void setView(ISupportView view) {
 
@@ -85,17 +69,7 @@ public class SupportPresenter implements GameUIStateObserver {
             uiStateManager.setState(GameUIState.PLACING_SUPPORT);
             Logger.info("Support Presenter: support actor created - " + type.getSimpleName());
         } else {
-
-            if(validationResponse == ValidationResponseEnum.INSUFFICIENT_MONEY){
-                Logger.info("Support Presenter: cannot afford " + type.getSimpleName() + " player: " + getPlayerMoney()
-                    + " cost: " + supportCosts.get(type));
-                messageDisplayer.displayMessage("You cannot afford a " + type.getSimpleName() + "!");
-            } else {
-                Logger.info("Support Presenter: " + type.getSimpleName() + " is on cooldown");
-                messageDisplayer.displayMessage(type.getSimpleName() + " is on cooldown!");
-            }
-
-
+            displayUnavailableMessage(type, validationResponse);
         }
     }
 
@@ -129,9 +103,7 @@ public class SupportPresenter implements GameUIStateObserver {
 
         Logger.info("Support Presenter: placing support actor");
         if (canPlaceSupportActor()) {
-            int cost = supportActorPlacement.getCurrentSupportActor().getCost();
             supportActorPlacement.finish();
-            player.spendMoney(cost);
             supportActorPlacement.removeCurrentSupportActor();
             uiStateManager.setStateReturn();
             Logger.info("Support Presenter: support actor placed");
@@ -161,9 +133,29 @@ public class SupportPresenter implements GameUIStateObserver {
         cancelSupport();
     }
 
-    public int getPlayerMoney() {
+    public int getPlayerCommandPoints() {
 
-        return player.getMoney();
+        return player.getCommandPoints();
+    }
+
+    public int getMaximumCommandPoints() {
+        return player.getMaximumCommandPoints();
+    }
+
+    public int getSupportCost(Class<? extends SupportActor> type) {
+        return supportActorPlacement.getCommandPointCost(type);
+    }
+
+    public int getSupportUnlockWave(Class<? extends SupportActor> type) {
+        return supportActorPlacement.getUnlockWave(type);
+    }
+
+    public float getGlobalLockoutRemaining(Class<? extends SupportActor> type) {
+        return supportActorPlacement.getGlobalCooldownRemaining(type);
+    }
+
+    public ValidationResponseEnum getSupportAvailability(Class<? extends SupportActor> type) {
+        return supportActorPlacement.canCreateSupport(type);
     }
 
     /**
@@ -187,15 +179,25 @@ public class SupportPresenter implements GameUIStateObserver {
         coords.free();
     }
 
-    /**
-     * Determines if the support actor can be purchased.
-     *
-     * @param supportCost - Cost of the support actor
-     * @return boolean - if the tower can be purchased.
-     */
-    public boolean canAffordSupport(int supportCost) {
-
-        return (supportCost <= player.getMoney());
+    private <T extends SupportActor> void displayUnavailableMessage(Class<T> type,
+        ValidationResponseEnum response) {
+        switch (response) {
+            case INSUFFICIENT_COMMAND_POINTS:
+                messageDisplayer.displayMessage("Not enough Support Points for " + type.getSimpleName() + "!");
+                break;
+            case LOCKED:
+                messageDisplayer.displayMessage(type.getSimpleName() + " unlocks on wave "
+                    + getSupportUnlockWave(type) + "!");
+                break;
+            case GLOBAL_LOCKOUT:
+                messageDisplayer.displayMessage("Support is briefly locked out!");
+                break;
+            case ON_COOLDOWN:
+                messageDisplayer.displayMessage(type.getSimpleName() + " is on cooldown!");
+                break;
+            default:
+                break;
+        }
     }
 
     @Override

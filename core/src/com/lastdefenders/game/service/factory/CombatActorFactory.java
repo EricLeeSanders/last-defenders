@@ -15,6 +15,7 @@ import com.lastdefenders.game.model.actor.combat.enemy.EnemyRocketLauncher;
 import com.lastdefenders.game.model.actor.combat.enemy.EnemySniper;
 import com.lastdefenders.game.model.actor.combat.enemy.EnemyTank;
 import com.lastdefenders.game.model.actor.combat.enemy.state.EnemyStateManager;
+import com.lastdefenders.game.model.actor.combat.event.CombatActorEventEnum;
 import com.lastdefenders.game.model.actor.combat.tower.Tower;
 import com.lastdefenders.game.model.actor.combat.tower.TowerAttributes;
 import com.lastdefenders.game.model.actor.combat.tower.TowerFlameThrower;
@@ -434,6 +435,11 @@ public class CombatActorFactory {
         TowerStateManager towerStateManager = new TowerStateManager(tower,
             effectFactory);
         tower.setStateManager(towerStateManager);
+        tower.getCombatActorEventObserverManager().attachObserver((event, actor) -> {
+            if (event == CombatActorEventEnum.DEAD) {
+                player.towerDestroyed();
+            }
+        });
 
         HealthBar healthBar = healthFactory.createHealthBar(tower);
         actorGroups.getHealthGroup().addActor(healthBar);

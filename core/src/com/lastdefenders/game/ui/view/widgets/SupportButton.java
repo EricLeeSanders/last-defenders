@@ -1,16 +1,19 @@
 package com.lastdefenders.game.ui.view.widgets;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.Scaling;
 import com.lastdefenders.game.model.actor.support.SupportActorCooldown;
+import com.lastdefenders.game.model.actor.support.SupportActor;
+import com.lastdefenders.game.service.validator.ValidationResponseEnum;
 import com.lastdefenders.game.ui.presenter.SupportPresenter;
-import com.lastdefenders.util.ActorUtil;
 
 /**
  * Created by Eric on 11/12/2016.
@@ -18,71 +21,75 @@ import com.lastdefenders.util.ActorUtil;
 
 public class SupportButton extends Group {
 
-    public ImageButton button;
-    public int cost;
+    private ImageButton button;
     private SupportActorCooldown cooldown;
     private Label lblCooldown;
     private SupportPresenter presenter;
+    private Class<? extends SupportActor> supportType;
 
-    public SupportButton(Skin skin, String name, int cost, float fontScale, SupportActorCooldown cooldown,
-        SupportPresenter presenter) {
+    public SupportButton(Skin skin, String name, Class<? extends SupportActor> supportType, int cost,
+        float fontScale, SupportActorCooldown cooldown, SupportPresenter presenter) {
 
         this.setTransform(false);
         this.cooldown = cooldown;
         this.presenter = presenter;
+        this.supportType = supportType;
 
 
         this.button = new ImageButton(skin, "support");
         button.setSize(133, 100);
-        this.cost = cost;
         addActor(button);
 
         Label lblTitle = new Label(name.replaceAll(" ", "\n"), skin);
-        lblTitle.setFontScale(0.5f * fontScale);
+        lblTitle.setFontScale(0.4f * fontScale);
         lblTitle.setAlignment(Align.center);
-        lblTitle.pack();
-        float lblTitleX = ActorUtil
-            .calcBotLeftPointFromCenter(button.getWidth() / 2, lblTitle.getWidth());
-        float lblTitleY = ActorUtil
-            .calcBotLeftPointFromCenter(button.getHeight() / 2, lblTitle.getHeight());
-        lblTitle.setPosition(lblTitleX, lblTitleY + 12);
+        lblTitle.setBounds(5, 57, button.getWidth() - 10, 38);
         addActor(lblTitle);
 
+        Table costRow = new Table();
+        costRow.setTransform(false);
+        costRow.setBounds(0, 8, button.getWidth(), 20);
+        Image supportPointsIcon = new Image(skin.getAtlas().findRegion("support-points"));
+        supportPointsIcon.setScaling(Scaling.fit);
+        costRow.add(supportPointsIcon).size(18, 20).padRight(3);
+
         Label lblCost = new Label(String.valueOf(cost), skin);
-        lblCost.setFontScale(0.45f * fontScale);
+        lblCost.setFontScale(0.4f * fontScale);
         lblCost.setAlignment(Align.center);
-        lblCost.pack();
-        float lblCostX = ActorUtil
-            .calcBotLeftPointFromCenter(button.getWidth() / 2, lblCost.getWidth());
-        lblCost.setPosition(lblCostX, 10);
-        addActor(lblCost);
+        costRow.add(lblCost);
+        addActor(costRow);
 
-
-        LabelStyle lblCooldownStyle = new Label.LabelStyle(skin.get(LabelStyle.class));
+        LabelStyle lblCooldownStyle = new LabelStyle(skin.get(LabelStyle.class));
         lblCooldownStyle.fontColor = Color.RED;
         lblCooldown = new Label("", lblCooldownStyle);
-        lblCooldown.setFontScale(0.75f * fontScale);
+        lblCooldown.setFontScale(0.32f * fontScale);
         lblCooldown.setAlignment(Align.center);
-        lblCooldown.pack();
-        float lblCooldownX = ActorUtil
-            .calcBotLeftPointFromCenter(button.getWidth() / 2, lblCooldown.getWidth());
-        float lblCooldownY = ActorUtil
-            .calcBotLeftPointFromCenter(button.getHeight() / 2, lblCooldown.getHeight());
-        lblCooldown.setPosition(lblCooldownX, lblCooldownY + 12);
+        lblCooldown.setBounds(0, 31, button.getWidth(), 22);
         lblCooldown.setVisible(false);
         addActor(lblCooldown);
 
     }
 
     public void update(){
-        boolean affordable = presenter.canAffordSupport(cost);
-        boolean onCooldown = cooldown.isOnCooldown();
-
-        button.setDisabled(!affordable || onCooldown);
-
-        lblCooldown.setVisible(onCooldown);
-        if(onCooldown){
-            lblCooldown.setText((int) cooldown.getRemaining());
+        ValidationResponseEnum response = presenter.getSupportAvailability(supportType);
+        button.setDisabled(response != ValidationResponseEnum.OK);
+        lblCooldown.setVisible(response != ValidationResponseEnum.OK);
+        switch (response) {
+            case ON_COOLDOWN:
+                lblCooldown.setText((int) Math.ceil(cooldown.getRemaining()));
+                break;
+            case LOCKED:
+                lblCooldown.setText("Wave " + presenter.getSupportUnlockWave(supportType));
+                break;
+            case INSUFFICIENT_COMMAND_POINTS:
+                lblCooldown.setText("Need points");
+                break;
+            case GLOBAL_LOCKOUT:
+                lblCooldown.setText((int) Math.ceil(presenter.getGlobalLockoutRemaining(supportType)));
+                break;
+            default:
+                lblCooldown.setText("");
+                break;
         }
 
     }

@@ -30,8 +30,6 @@ import com.lastdefenders.util.UtilPool;
 public class Apache extends CombatSupportActor {
 
     static final float TIME_ACTIVE_LIMIT = 10f;
-    public static final float COOLDOWN_TIME = 60;
-    public static final int COST = 1500;
     private static final float FRAME_DURATION = 0.05f;
     private static final float ATTACK_SPEED = 0.2f;
     private static final float RANGE = 125f;
@@ -131,12 +129,6 @@ public class Apache extends CombatSupportActor {
         setReadyToAttack(false);
         attackCounter = ATTACK_SPEED;
         super.reset();
-    }
-
-    @Override
-    public int getCost() {
-
-        return COST;
     }
 
     @Override

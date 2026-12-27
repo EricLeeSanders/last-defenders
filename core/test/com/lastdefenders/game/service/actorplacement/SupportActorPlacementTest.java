@@ -64,6 +64,8 @@ public class SupportActorPlacementTest {
         verify(apache, times(1)).initialize();
         // Move apache
         LDVector2 moveCoords = new LDVector2(400, 200);
+        doReturn(true).when(apache).setPlacement(moveCoords);
+        doReturn(true).when(apacheValidatorMock).activate();
         supportActorPlacement.setPlacement(moveCoords);
 
         verify(apache, times(1)).setPlacement(eq(moveCoords));
@@ -107,11 +109,12 @@ public class SupportActorPlacementTest {
         supportActorPlacement.setPlacement(secondPlacement);
 
         LDVector2 thirdPlacement = new LDVector2(100, 50);
+        doReturn(true).when(airStrike).setPlacement(thirdPlacement);
+        doReturn(true).when(airStrikeValidatorMock).activate();
         supportActorPlacement.setPlacement(thirdPlacement);
 
         verify(airStrike, times(3)).setPlacement(isA(LDVector2.class));
 
-        // Place apache
         supportActorPlacement.finish();
 
         verify(airStrike, times(1)).ready();

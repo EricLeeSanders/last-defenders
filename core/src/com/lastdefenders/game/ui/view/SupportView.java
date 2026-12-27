@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -14,7 +15,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ActorGestureListener;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Scaling;
 import com.lastdefenders.game.model.actor.support.AirStrike;
 import com.lastdefenders.game.model.actor.support.Apache;
@@ -39,12 +39,11 @@ import java.util.Map;
  */
 public class SupportView extends Group implements ISupportView, InputProcessor {
 
-    private Array<SupportButton> supportButtons = new Array<>(4);
     private ImageButton btnPlacingCancel;
     private ImageButton btnPlace;
     private SupportPresenter presenter;
     private Group choosingGroup;
-    private Label lblMoney;
+    private Label lblSupportPoints;
     private Resources resources;
     private  Map<Class<? extends SupportActor>, SupportActorCooldown> cooldownsMap;
 
@@ -96,39 +95,41 @@ public class SupportView extends Group implements ISupportView, InputProcessor {
         lblTitle.setPosition(lblTitleX, lblTitleY, Align.center);
         choosingGroup.addActor(lblTitle);
 
-        LabelStyle lblMoneyStyle = new LabelStyle(skin.get("money_label", LabelStyle.class));
-        lblMoneyStyle.background.setLeftWidth(60);
-        lblMoneyStyle.background.setTopHeight(10);
-        lblMoney = new Label("0", lblMoneyStyle);
-        lblMoney.setSize(200, 52);
-        lblMoney.setPosition(100, 10);
-        lblMoney.setAlignment(Align.left);
-        lblMoney.setFontScale(0.6f * resources.getFontScale());
-        choosingGroup.addActor(lblMoney);
+        Image imgSupportPoints = new Image(skin.getAtlas().findRegion("support-points"));
+        imgSupportPoints.setScaling(Scaling.fit);
+        imgSupportPoints.setBounds(100, 20, 28, 32);
+        choosingGroup.addActor(imgSupportPoints);
 
-        SupportButton landmineButton = new SupportButton(skin, "Landmine", LandMine.COST, resources.getFontScale(),
+        LabelStyle supportPointStyle = new LabelStyle(skin.get(LabelStyle.class));
+        lblSupportPoints = new Label("Support Points: 0/0", supportPointStyle);
+        lblSupportPoints.setSize(360, 52);
+        lblSupportPoints.setPosition(135, 10);
+        lblSupportPoints.setAlignment(Align.left);
+        lblSupportPoints.setFontScale(0.5f * resources.getFontScale());
+        choosingGroup.addActor(lblSupportPoints);
+
+        SupportButton landmineButton = new SupportButton(skin, "Landmine", LandMine.class,
+            presenter.getSupportCost(LandMine.class), resources.getFontScale(),
             cooldownsMap.get(LandMine.class), presenter);
-        supportButtons.add(landmineButton);
         supportTable.add(landmineButton).size(133, 100).spaceBottom(5);
         setLandmineListener(landmineButton);
 
-        SupportButton supplydropButton = new SupportButton(skin, "Supply Drop",
-            SupplyDrop.COST, resources.getFontScale(), cooldownsMap.get(SupplyDrop.class), presenter);
-        supportButtons.add(supplydropButton);
+        SupportButton supplydropButton = new SupportButton(skin, "Supply Drop", SupplyDrop.class,
+            presenter.getSupportCost(SupplyDrop.class), resources.getFontScale(), cooldownsMap.get(SupplyDrop.class), presenter);
         supportTable.add(supplydropButton).size(133, 100).spaceBottom(5);
         setSupplyDropListener(supplydropButton);
 
-        SupportButton airstrikeButton = new SupportButton(skin, "Airstrike", AirStrike.COST, resources.getFontScale(),
+        SupportButton airstrikeButton = new SupportButton(skin, "Airstrike", AirStrike.class,
+            presenter.getSupportCost(AirStrike.class), resources.getFontScale(),
             cooldownsMap.get(AirStrike.class), presenter);
-        supportButtons.add(airstrikeButton);
         supportTable.add(airstrikeButton).size(133, 100).spaceBottom(5);
         setAirStrikeListener(airstrikeButton);
 
         supportTable.row();
 
-        SupportButton apacheButton = new SupportButton(skin, "Apache", Apache.COST, resources.getFontScale(),
+        SupportButton apacheButton = new SupportButton(skin, "Apache", Apache.class,
+            presenter.getSupportCost(Apache.class), resources.getFontScale(),
             cooldownsMap.get(Apache.class), presenter);
-        supportButtons.add(apacheButton);
         supportTable.add(apacheButton).size(133, 100).spaceBottom(5);
         setApacheListener(apacheButton);
 
@@ -265,7 +266,6 @@ public class SupportView extends Group implements ISupportView, InputProcessor {
     public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
         return false;
     }
-
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
         // TODO Auto-generated method stub
@@ -298,7 +298,8 @@ public class SupportView extends Group implements ISupportView, InputProcessor {
     @Override
     public void supportState() {
 
-        lblMoney.setText(String.valueOf(presenter.getPlayerMoney()));
+        lblSupportPoints.setText("Support Points: " + presenter.getPlayerCommandPoints() + "/"
+            + presenter.getMaximumCommandPoints());
         choosingGroup.setVisible(true);
         btnPlacingCancel.setVisible(false);
         this.setVisible(true);

@@ -452,3 +452,16 @@ wave
   orig: 100, 33
   offset: 0, 0
   index: -1
+
+support-points.png
+size: 56,64
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+support-points
+  rotate: false
+  xy: 0, 0
+  size: 56, 64
+  orig: 56, 64
+  offset: 0, 0
+  index: -1

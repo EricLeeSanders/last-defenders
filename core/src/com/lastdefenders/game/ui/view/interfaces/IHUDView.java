@@ -29,6 +29,8 @@ public interface IHUDView {
 
     void setMoney(String money);
 
+    void setCommandPoints(String commandPoints);
+
     void setLives(String lives);
 
     void setWaveCount(String waveCount);

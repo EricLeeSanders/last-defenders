@@ -1,95 +1,71 @@
 package com.lastdefenders.game.service.validator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import com.lastdefenders.game.model.Player;
-import com.lastdefenders.game.model.actor.support.AirStrike;
-import com.lastdefenders.game.model.actor.support.SupportActor;
 import com.lastdefenders.game.model.actor.support.SupportActorCooldown;
+import com.lastdefenders.game.model.command.CommandPointConfig.SupportConfig;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class SupportActorValidatorTest {
 
-    private Player player = mock(Player.class);
+    private Player player;
+    private SupportActorCooldown cooldown;
+    private SupportActorCooldown globalCooldown;
+    private SupportConfig config;
 
-
-    private static SupportActorValidator createSupportActorValidator(Class<? extends SupportActor> clazz, Player player) {
-        Integer cooldownTime = 0;
-        try {
-            cooldownTime = (Integer) clazz.getDeclaredField("COOLDOWN_TIME").get(null);
-        } catch(Exception e){
-            System.out.println(e);
-        }
-
-        SupportActorCooldown cooldown = new SupportActorCooldown(cooldownTime);
-
-        return createSupportActorValidator(clazz, player, cooldown);
+    @BeforeEach
+    public void setUp() {
+        player = mock(Player.class);
+        cooldown = mock(SupportActorCooldown.class);
+        globalCooldown = mock(SupportActorCooldown.class);
+        config = new SupportConfig();
+        config.cost = 55;
+        config.unlockWave = 12;
+        doReturn(12).when(player).getWaveCount();
+        doReturn(true).when(player).hasEnoughCommandPoints(55);
     }
 
-    private static SupportActorValidator createSupportActorValidator(Class<? extends SupportActor> clazz, Player player, SupportActorCooldown cooldown) {
-        Integer cost = 0;
-        try {
-            cost = (Integer) clazz.getDeclaredField("COST").get(null);
-        } catch(Exception e){
-            System.out.println(e);
-        }
-
-        SupportActorValidator validator = new SupportActorValidator(cost, cooldown, player);
-
-        return validator;
+    private SupportActorValidator createValidator() {
+        return new SupportActorValidator(config, cooldown, globalCooldown, player);
     }
 
     @Test
-    public void onCooldownTest(){
-        // Player setup
-        doReturn(true).when(player).hasEnoughMoney(any(Integer.class));
+    public void lockedBeforeUnlockWave() {
+        doReturn(11).when(player).getWaveCount();
+        assertEquals(ValidationResponseEnum.LOCKED, createValidator().canCreateSupportActor());
+    }
 
-        // Cooldown setup
-        SupportActorCooldown cooldown = mock(SupportActorCooldown.class);
+    @Test
+    public void globalLockoutPrecedesIndividualCooldown() {
+        doReturn(true).when(globalCooldown).isOnCooldown();
         doReturn(true).when(cooldown).isOnCooldown();
-
-        SupportActorValidator validator = createSupportActorValidator(AirStrike.class, player, cooldown);
-
-        ValidationResponseEnum response = validator.canCreateSupportActor();
-
-        assertEquals(ValidationResponseEnum.ON_COOLDOWN, response);
-
+        assertEquals(ValidationResponseEnum.GLOBAL_LOCKOUT, createValidator().canCreateSupportActor());
     }
 
     @Test
-    public void insufficientMoneyTest(){
-        // Player setup
-        doReturn(false).when(player).hasEnoughMoney(any(Integer.class));
-
-        // Cooldown setup
-        SupportActorCooldown cooldown = mock(SupportActorCooldown.class);
-        doReturn(false).when(cooldown).isOnCooldown();
-
-        SupportActorValidator validator = createSupportActorValidator(AirStrike.class, player, cooldown);
-
-        ValidationResponseEnum response = validator.canCreateSupportActor();
-
-        assertEquals(ValidationResponseEnum.INSUFFICIENT_MONEY, response);
-
+    public void onCooldown() {
+        doReturn(true).when(cooldown).isOnCooldown();
+        assertEquals(ValidationResponseEnum.ON_COOLDOWN, createValidator().canCreateSupportActor());
     }
 
     @Test
-    public void okTest(){
-        // Player setup
-        doReturn(true).when(player).hasEnoughMoney(any(Integer.class));
+    public void insufficientCommandPoints() {
+        doReturn(false).when(player).hasEnoughCommandPoints(55);
+        assertEquals(ValidationResponseEnum.INSUFFICIENT_COMMAND_POINTS,
+            createValidator().canCreateSupportActor());
+    }
 
-        // Cooldown setup
-        SupportActorCooldown cooldown = mock(SupportActorCooldown.class);
-        doReturn(false).when(cooldown).isOnCooldown();
-
-        SupportActorValidator validator = createSupportActorValidator(AirStrike.class, player, cooldown);
-
-        ValidationResponseEnum response = validator.canCreateSupportActor();
-
-        assertEquals(ValidationResponseEnum.OK, response);
-
+    @Test
+    public void activateSpendsPointsAndStartsBothCooldowns() {
+        SupportActorValidator validator = createValidator();
+        validator.activate();
+        verify(player).spendCommandPoints(55);
+        verify(cooldown).begin();
+        verify(globalCooldown).begin();
     }
 }
