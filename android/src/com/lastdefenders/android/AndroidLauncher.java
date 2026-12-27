@@ -2,10 +2,15 @@ package com.lastdefenders.android;
 
 import android.content.Context;
 import android.os.Bundle;
+import android.os.Build;
+import android.window.OnBackInvokedDispatcher;
 
 import android.view.View;
 import android.widget.RelativeLayout;
 import android.widget.RelativeLayout.LayoutParams;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.backends.android.AndroidApplication;
 import com.badlogic.gdx.backends.android.AndroidApplicationConfiguration;
 import com.badlogic.gdx.backends.android.AndroidAudio;
@@ -45,9 +50,26 @@ public class AndroidLauncher extends AndroidApplication {
 		RelativeLayout layout = createLayout(gameView);
 		googlePlayServicesHelper.initialize(this, layout);
 		adController.initialize(this);
+		registerBackCallback();
 
 	}
 
+	private void registerBackCallback() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+			// Android 16 no longer forwards legacy Back key events to LibGDX.
+			getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+				OnBackInvokedDispatcher.PRIORITY_DEFAULT, () -> {
+					googlePlayServicesHelper.backButtonPressed();
+					Gdx.app.postRunnable(() -> {
+						InputProcessor processor = Gdx.input.getInputProcessor();
+						if (processor != null) {
+							processor.keyDown(Input.Keys.BACK);
+							processor.keyUp(Input.Keys.BACK);
+						}
+					});
+				});
+		}
+	}
 	private RelativeLayout createLayout(View gameView) {
 
 		RelativeLayout relativeLayout = new RelativeLayout(this);

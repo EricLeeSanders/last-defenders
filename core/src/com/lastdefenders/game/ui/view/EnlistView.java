@@ -290,6 +290,11 @@ public class EnlistView extends Group implements IEnlistView, InputProcessor {
     }
 
     @Override
+    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
+        return false;
+    }
+
+    @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
 
         return false;
