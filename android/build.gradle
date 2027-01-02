@@ -14,12 +14,12 @@ adMobProperties.load(new FileInputStream(adMobPropertiesFile))
 
 android {
     namespace 'com.lastdefenders.game'
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId "com.lastdefenders.game"
         minSdkVersion 35
-        targetSdkVersion 35
+        targetSdkVersion 36
         versionCode project.version.replace(".", "") as int
         versionName project.version
         multiDexEnabled true
@@ -77,37 +77,37 @@ android {
             renderscript.srcDirs = ['src']
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
-            jniLibs.srcDirs = ['libs']
+            jniLibs.srcDirs = ["$buildDir/generated/jniLibs"]
         }
     }
 }
 
-task copyAndroidNatives {
-    doFirst {
-        file("libs/armeabi/").mkdirs()
-        file("libs/armeabi-v7a/").mkdirs()
-        file("libs/arm64-v8a/").mkdirs()
-        file("libs/x86_64/").mkdirs()
-        file("libs/x86/").mkdirs()
-
-        configurations.natives.copy().files.each { jar ->
-            def outputDir = null
-            if (jar.name.endsWith("natives-arm64-v8a.jar")) outputDir = file("libs/arm64-v8a")
-            if (jar.name.endsWith("natives-armeabi-v7a.jar")) outputDir = file("libs/armeabi-v7a")
-            if (jar.name.endsWith("natives-armeabi.jar")) outputDir = file("libs/armeabi")
-            if (jar.name.endsWith("natives-x86_64.jar")) outputDir = file("libs/x86_64")
-            if (jar.name.endsWith("natives-x86.jar")) outputDir = file("libs/x86")
-            if (outputDir != null) {
-                copy {
-                    from zipTree(jar)
-                    into outputDir
+// Package only resolved Android natives. Ignore stale files under the legacy libs directory.
+def generatedAndroidNatives = layout.buildDirectory.dir("generated/jniLibs")
+def copyAndroidNatives = tasks.register("copyAndroidNatives") {
+    inputs.files(configurations.natives)
+    outputs.dir(generatedAndroidNatives)
+    doLast {
+        project.sync { spec ->
+            spec.into generatedAndroidNatives
+            configurations.natives.files.each { nativeJar ->
+                def abi = ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"].find {
+                    nativeJar.name.endsWith("natives-${it}.jar")
+                }
+                if (abi == null) {
+                    throw new GradleException("Unsupported Android native artifact: ${nativeJar.name}")
+                }
+                spec.from(project.zipTree(nativeJar)) {
+                    into abi
                     include "*.so"
                 }
             }
         }
     }
 }
-
+tasks.named("preBuild") {
+    dependsOn copyAndroidNatives
+}
 /*
 This is for signing my bundles when I create them from CLI.
 ./gradlew :android:bundleDebug -PisDebug=true
@@ -143,14 +143,6 @@ task signBundle(type: Exec) {
                 "-keypass", keyPassword,
                 bundlePath,
                 keyAlias
-    }
-}
-
-
-
-tasks.whenTaskAdded { packageTask ->
-    if (packageTask.name.contains("package")) {
-        packageTask.dependsOn 'copyAndroidNatives'
     }
 }
 
