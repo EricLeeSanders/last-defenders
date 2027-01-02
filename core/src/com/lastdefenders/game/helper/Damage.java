@@ -10,6 +10,7 @@ import com.lastdefenders.game.model.actor.combat.CombatActor;
 import com.lastdefenders.game.model.actor.combat.tower.Tower;
 import com.lastdefenders.game.model.actor.health.interfaces.PlatedArmor;
 import com.lastdefenders.game.model.actor.interfaces.Attacker;
+import com.lastdefenders.game.model.actor.interfaces.ArmorPiercing;
 import com.lastdefenders.game.model.actor.interfaces.Targetable;
 import com.lastdefenders.util.Logger;
 
@@ -40,7 +41,7 @@ public class Damage {
 
     public static void dealBulletDamage(Attacker attacker, Targetable target) {
 
-        if (!(target instanceof PlatedArmor)) {
+        if (!(target instanceof PlatedArmor) || attacker instanceof ArmorPiercing) {
             dealTargetDamage(attacker, target);
         }
     }

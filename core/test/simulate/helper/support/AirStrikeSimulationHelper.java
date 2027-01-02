@@ -23,7 +23,6 @@ public class AirStrikeSimulationHelper{
 
     private static final int MIN_NUM_OF_ENEMIES_FOR_AIR_STRIKE = 5;
     private static final int MIN_TOTAL_NUM_OF_ENEMIES_FOR_AIR_STRIKE = 15;
-    private static final float MIN_DISTANCE_FOR_AIR_STRIKE_LOCATIONS = AirStrike.AIRSTRIKE_RADIUS * (3f/5f);
     private static final float ENEMY_DISTANCE_FOR_AIR_STRIKE_MOD = (2/3f);
 
     private final float minEnemyDistanceForAirStrike;
@@ -76,7 +75,7 @@ public class AirStrikeSimulationHelper{
         Array<Enemy> enemies = gameStage.getActorGroups().getEnemyGroup().getCastedChildren();
         supportActorPlacement.createSupportActor(AirStrike.class);
         List<AirStrikeLocation> locations = new ArrayList<>();
-        Circle airStrikePos = new Circle(0, 0, AirStrike.AIRSTRIKE_RADIUS);
+        Circle airStrikePos = new Circle(0, 0, supportActorPlacement.getCurrentSupportActor().getRangeShape().radius);
         for(int x = 0; x <= Resources.VIRTUAL_WIDTH; x++) {
             for (int y = 0; y <= Resources.VIRTUAL_HEIGHT; y++) {
                 airStrikePos.setPosition(x,y);
@@ -102,12 +101,13 @@ public class AirStrikeSimulationHelper{
         List<Vector2> bestLocations = new ArrayList<>();
 
         List<AirStrikeLocation>  locations = getLocationsForAirStrike();
+        float minSpacing = supportActorPlacement.getCurrentSupportActor().getRangeShape().radius * 0.6f;
         Collections.sort(locations);
         for(int i = 0; i < locations.size(); i++){
             Vector2 location = locations.get(i).location;
             boolean isLocationValid = true;
             for(Vector2 bestLocation: bestLocations){
-                if(areLocationsTooClose(location, bestLocation)){
+                if(location.dst(bestLocation) < minSpacing){
                     isLocationValid = false;
                     break;
                 }
@@ -123,10 +123,6 @@ public class AirStrikeSimulationHelper{
         }
 
         return bestLocations;
-    }
-
-    private boolean areLocationsTooClose(Vector2 loc1, Vector2 loc2){
-        return loc1.dst(loc2) < MIN_DISTANCE_FOR_AIR_STRIKE_LOCATIONS;
     }
 
     void setCurrentWaveState(WaveState currentWaveState){

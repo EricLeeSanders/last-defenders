@@ -6,11 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Audio;
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.math.Vector2;
 import com.lastdefenders.sound.SoundPlayer;
 import com.lastdefenders.util.Resources;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import testutil.ResourcesMock;
 import testutil.TestUtil;
@@ -21,12 +24,28 @@ import testutil.TestUtil;
 
 public class SupplyDropPlaneTest {
 
+    private static Application previousApp;
+    private static Audio previousAudio;
+    private static Files previousFiles;
+
     private SoundPlayer soundPlayerMock = mock(SoundPlayer.class);
 
     @BeforeAll
     public static void init() {
 
+        previousApp = Gdx.app;
+        previousAudio = Gdx.audio;
+        previousFiles = Gdx.files;
         Gdx.app = mock(Application.class);
+        Gdx.audio = mock(Audio.class);
+        Gdx.files = mock(Files.class);
+    }
+
+    @AfterAll
+    public static void restoreGdx() {
+        Gdx.app = previousApp;
+        Gdx.audio = previousAudio;
+        Gdx.files = previousFiles;
     }
     private SupplyDropPlane createSupplyDropPlane() {
 

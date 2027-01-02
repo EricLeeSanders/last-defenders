@@ -112,7 +112,9 @@ public class SupportActorFactory {
         TextureRegion supplyDropCrateRegion = resources.getTexture("supply-drop-crate");
         TextureRegion rangeTexture = resources.getTexture("range-black");
         SupplyDropPlane plane = new SupplyDropPlane(supplyDropPlaneRegion, soundPlayer);
-        return new SupplyDrop(supplyDropCrateRegion, rangeTexture, supplyDropPool, actorGroups.getTowerGroup(),effectFactory, plane);
+        return new SupplyDrop(supplyDropCrateRegion, rangeTexture, supplyDropPool,
+            actorGroups.getTowerGroup(), effectFactory, plane,
+            resources.getCommandPointConfig().supplyDrop);
     }
 
     private AirStrikeLocation createAirStrikeLocation() {
@@ -128,7 +130,7 @@ public class SupportActorFactory {
         TextureRegion rangeTexture = resources.getTexture("range");
         TextureRegion stationaryRegion = resources.getTexture("apache-stationary");
         return new Apache(apachePool, actorGroups.getEnemyGroup(), projectileFactory, stationaryRegion,
-            textureRegions, rangeTexture, soundPlayer);
+            textureRegions, rangeTexture, soundPlayer, resources.getCommandPointConfig().apache);
     }
 
     private AirStrike createAirStrike(){
@@ -142,14 +144,14 @@ public class SupportActorFactory {
         }
 
         return new AirStrike(airStrikePool, actorGroups.getEnemyGroup(), projectileFactory, textureRegion,
-            rangeTexture, airStrikeLocations, soundPlayer);
+            rangeTexture, airStrikeLocations, soundPlayer, resources.getCommandPointConfig().airStrike);
     }
 
     private LandMine createLandMine(){
         TextureRegion textureRegion = resources.getTexture("landmine");
         TextureRegion rangeTexture = resources.getTexture("range");
         return new LandMine(landMinePool, actorGroups.getEnemyGroup(), projectileFactory, textureRegion,
-            rangeTexture);
+            rangeTexture, resources.getCommandPointConfig().landMine);
     }
 
     /**

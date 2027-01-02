@@ -10,6 +10,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.lastdefenders.game.model.actor.GameActor;
 import com.lastdefenders.game.model.actor.groups.EnemyGroup;
+import com.lastdefenders.game.model.command.CommandPointConfig.SupportConfig;
 import com.lastdefenders.game.model.actor.interfaces.IRocket;
 import com.lastdefenders.game.model.actor.projectile.Rocket;
 import com.lastdefenders.game.service.factory.ProjectileFactory;
@@ -26,9 +27,7 @@ import com.lastdefenders.util.UtilPool;
 
 public class AirStrike extends CombatSupportActor implements IRocket {
 
-    public static final float AIRSTRIKE_RADIUS = 60;
     public static final float AIRSTRIKE_DURATION = 2.5f;
-    private static final float ATTACK = 10f;
     public static final int MAX_AIRSTRIKES = 3;
 
     private static final Vector2 GUN_POS = UtilPool.getVector2();
@@ -40,13 +39,12 @@ public class AirStrike extends CombatSupportActor implements IRocket {
     private SoundPlayer soundPlayer;
     private int airStrikeLocationCounter = 0;
 
-
     public AirStrike(SupportActorPool<AirStrike> pool, EnemyGroup enemyGroup,
         ProjectileFactory projectileFactory, TextureRegion textureRegion,
-        TextureRegion rangeTexture, Array<AirStrikeLocation> airStrikeLocations, SoundPlayer soundPlayer) {
+        TextureRegion rangeTexture, Array<AirStrikeLocation> airStrikeLocations,
+        SoundPlayer soundPlayer, SupportConfig config) {
 
-        super(pool, enemyGroup, textureRegion, TEXTURE_SIZE, rangeTexture, AIRSTRIKE_RADIUS,
-            ATTACK, GUN_POS);
+        super(pool, enemyGroup, textureRegion, TEXTURE_SIZE, rangeTexture, config, GUN_POS);
         this.soundPlayer = soundPlayer;
         this.projectileFactory = projectileFactory;
         this.airStrikeLocations = airStrikeLocations;
@@ -59,7 +57,7 @@ public class AirStrike extends CombatSupportActor implements IRocket {
         }
         AirStrikeLocation location = airStrikeLocations.get(airStrikeLocationCounter);
         getParent().addActor(location);
-        location.initialize(coords);
+        location.initialize(coords, getRangeShape().radius);
         airStrikeLocationCounter++;
         return isReadyToBegin();
     }
@@ -105,7 +103,7 @@ public class AirStrike extends CombatSupportActor implements IRocket {
     private void dropBomb(AirStrikeLocation location) {
         location.setShowRange(false);
         projectileFactory.loadProjectile(Rocket.class)
-            .initialize(this, location.getPositionCenter(), ROCKET_SIZE, AIRSTRIKE_RADIUS);
+            .initialize(this, location.getPositionCenter(), ROCKET_SIZE, getRangeShape().radius);
 
 
     }
@@ -131,14 +129,16 @@ public class AirStrike extends CombatSupportActor implements IRocket {
     public static class AirStrikeLocation extends GameActor {
 
         private boolean showRange = false;
+        private float radius;
         private TextureRegion rangeTexture;
 
         public AirStrikeLocation(TextureRegion rangeTexture) {
             this.rangeTexture = rangeTexture;
         }
 
-        public void initialize(LDVector2 location) {
+        public void initialize(LDVector2 location, float radius) {
 
+            this.radius = radius;
             this.setPositionCenter(location);
             showRange = true;
         }
@@ -154,8 +154,8 @@ public class AirStrike extends CombatSupportActor implements IRocket {
 
         private void drawRange(Batch batch) {
 
-            float width = AIRSTRIKE_RADIUS * 2;
-            float height = AIRSTRIKE_RADIUS * 2;
+            float width = radius * 2;
+            float height = radius * 2;
             float x = ActorUtil.calcBotLeftPointFromCenter(getX(), width);
             float y = ActorUtil.calcBotLeftPointFromCenter(getY(), height);
             batch.draw(rangeTexture, x, y, getOriginX(), getOriginY(), width, height, 1, 1, 0);

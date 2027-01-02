@@ -47,6 +47,9 @@ public abstract class Enemy extends CombatActor {
     private EnemyPool<? extends Enemy> pool;
     private EnemyStateManager stateManager;
     private GenericGroup<Tower> targetGroup;
+    private float slowScale = 1f;
+    private float slowRemaining;
+    private float stopRemaining;
 
     public Enemy(TextureRegion stationaryTextureRegion, TextureRegion[] animatedRegions,
         Dimension textureSize, EnemyPool<? extends Enemy> pool, GenericGroup<Tower> targetGroup, Vector2 gunPos,
@@ -132,10 +135,12 @@ public abstract class Enemy extends CombatActor {
         lengthToEndCalculated = false;
 
         if (!isAttacking()) {
-            super.act(delta); // Pause to create a delay if attacking
+            super.act(delta * getMovementScale());
         }
 
         stateManager.update(delta);
+        stopRemaining = Math.max(0, stopRemaining - delta);
+        slowRemaining = Math.max(0, slowRemaining - delta);
     }
 
     public void animationStep(float stateTime) {
@@ -186,6 +191,25 @@ public abstract class Enemy extends CombatActor {
         this.setRotation(0);
         lengthToEnd = 0;
         rotationBeforeAttacking = 0;
+        slowScale = 1f;
+        slowRemaining = 0;
+        stopRemaining = 0;
+    }
+
+    public void applyMovementControl(float scale, float durationSeconds) {
+        if (scale <= 0) {
+            stopRemaining = Math.max(stopRemaining, durationSeconds);
+        } else if (scale < 1 && durationSeconds > 0) {
+            slowScale = scale;
+            slowRemaining = Math.max(slowRemaining, durationSeconds);
+        }
+    }
+
+    public float getMovementScale() {
+        if (stopRemaining > 0) {
+            return 0;
+        }
+        return slowRemaining > 0 ? slowScale : 1f;
     }
 
     /**
