@@ -26,7 +26,7 @@
     },
     {
       "name": "Humvee",
-      "armor": true,
+      "armor": false,
       "cost": 19,
       "level": 16,
       "weight": 2,
@@ -106,7 +106,7 @@
     },
     {
       "name": "Humvee",
-      "armor": true,
+      "armor": false,
       "cost": 19,
       "level": 16,
       "weight": 2,
@@ -194,7 +194,7 @@
     },
     {
       "name": "Tank",
-      "armor": true,
+      "armor": false,
       "cost": 75,
       "level": 20,
       "weight": 2,

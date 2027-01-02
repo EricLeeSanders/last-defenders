@@ -18,7 +18,7 @@
     },
     {
       "name": "Tank",
-      "armor": true,
+      "armor": false,
       "cost": 75,
       "level": 20,
       "weight": 2,

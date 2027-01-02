@@ -6,7 +6,7 @@
       "cost": 16,
       "level": 12,
       "weight": 3,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "MachineGun",
@@ -14,15 +14,15 @@
       "cost": 4,
       "level": 1,
       "weight": 1,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "Humvee",
-      "armor": false,
+      "armor": true,
       "cost": 13,
       "level": 13,
       "weight": 1,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "MachineGun",
@@ -30,7 +30,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.6
+      "delay": 0.564
     },
     {
       "name": "MachineGun",
@@ -38,7 +38,7 @@
       "cost": 4,
       "level": 1,
       "weight": 1,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "Humvee",
@@ -46,7 +46,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.2
+      "delay": 0.188
     },
     {
       "name": "Rifle",
@@ -54,7 +54,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.282
     },
     {
       "name": "MachineGun",
@@ -62,7 +62,7 @@
       "cost": 4,
       "level": 1,
       "weight": 1,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "Rifle",
@@ -70,7 +70,7 @@
       "cost": 4,
       "level": 1,
       "weight": 1,
-      "delay": 0.5
+      "delay": 0.47
     },
     {
       "name": "Rifle",
@@ -78,7 +78,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.282
     },
     {
       "name": "Tank",
@@ -86,7 +86,7 @@
       "cost": 75,
       "level": 20,
       "weight": 3,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "RocketLauncher",
@@ -94,7 +94,7 @@
       "cost": 11,
       "level": 9,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.282
     },
     {
       "name": "Sniper",
@@ -102,7 +102,7 @@
       "cost": 10,
       "level": 7,
       "weight": 1,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "Humvee",
@@ -110,7 +110,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.2
+      "delay": 0.188
     },
     {
       "name": "FlameThrower",
@@ -118,7 +118,7 @@
       "cost": 13,
       "level": 8,
       "weight": 1,
-      "delay": 0.7
+      "delay": 0.658
     },
     {
       "name": "Rifle",
@@ -126,7 +126,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.282
     }
   ]
 }

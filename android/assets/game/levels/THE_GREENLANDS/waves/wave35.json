@@ -6,7 +6,7 @@
       "cost": 75,
       "level": 20,
       "weight": 3,
-      "delay": 0.5
+      "delay": 0.4418
     },
     {
       "name": "RocketLauncher",
@@ -14,7 +14,7 @@
       "cost": 16,
       "level": 12,
       "weight": 3,
-      "delay": 0.6
+      "delay": 0.5302
     },
     {
       "name": "Humvee",
@@ -22,7 +22,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.3
+      "delay": 0.2651
     },
     {
       "name": "Humvee",
@@ -30,7 +30,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.3
+      "delay": 0.2651
     },
     {
       "name": "Sniper",
@@ -38,15 +38,15 @@
       "cost": 10,
       "level": 7,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.2651
     },
     {
       "name": "Humvee",
-      "armor": false,
+      "armor": true,
       "cost": 13,
       "level": 13,
       "weight": 1,
-      "delay": 0.5
+      "delay": 0.4418
     },
     {
       "name": "Tank",
@@ -54,7 +54,7 @@
       "cost": 75,
       "level": 20,
       "weight": 3,
-      "delay": 0.5
+      "delay": 0.4418
     },
     {
       "name": "Humvee",
@@ -62,7 +62,7 @@
       "cost": 19,
       "level": 16,
       "weight": 3,
-      "delay": 0.3
+      "delay": 0.2651
     },
     {
       "name": "RocketLauncher",
@@ -70,7 +70,7 @@
       "cost": 16,
       "level": 12,
       "weight": 3,
-      "delay": 0.6
+      "delay": 0.5302
     },
     {
       "name": "MachineGun",
@@ -78,7 +78,7 @@
       "cost": 6,
       "level": 3,
       "weight": 1,
-      "delay": 0.4
+      "delay": 0.3534
     },
     {
       "name": "Sniper",
@@ -86,7 +86,7 @@
       "cost": 10,
       "level": 7,
       "weight": 1,
-      "delay": 0.3
+      "delay": 0.2651
     }
   ]
 }

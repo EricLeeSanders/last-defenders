@@ -1,8 +1,8 @@
 {
   "attack": "10.8",
-  "attackSpeed": "5",
+  "attackSpeed": "6.5",
   "range": "75",
-  "health": "36",
+  "health": "50",
   "armor": "18",
-  "cost": "3600"
+  "cost": "3800"
 }
