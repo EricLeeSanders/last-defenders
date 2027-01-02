@@ -228,6 +228,7 @@ public class HUDPresenter implements GameUIStateObserver, PlayerObserver {
         Logger.info("HUD Presenter: playerAttributeChange");
         view.setLives(String.valueOf(player.getLives()));
         view.setMoney(String.valueOf(player.getMoney()));
+        view.setCommandPoints(player.getCommandPoints() + "/" + player.getMaximumCommandPoints());
         setWaveCount();
     }
 

@@ -1,0 +1,47 @@
+{
+  "startingPoints": 40,
+  "maximumPoints": 100,
+  "baseIncomePerWave": 15,
+  "maximumPressureIncomePerWave": 15,
+  "pressurePointsPerLifeLost": 3,
+  "pressurePointsPerTowerLost": 4,
+  "emergencyLivesThreshold": 5,
+  "emergencyRefillFloor": 30,
+  "globalLockoutSeconds": 4,
+  "landMine": {
+    "cost": 20,
+    "cooldownSeconds": 18,
+    "unlockWave": 1,
+    "range": 75,
+    "attack": 15,
+    "controlDurationSeconds": 3,
+    "movementScale": 0.4
+  },
+  "supplyDrop": {
+    "cost": 35,
+    "cooldownSeconds": 30,
+    "unlockWave": 6,
+    "range": 175,
+    "damageReduction": 0.35,
+    "damageReductionDurationSeconds": 8
+  },
+  "airStrike": {
+    "cost": 55,
+    "cooldownSeconds": 55,
+    "unlockWave": 12,
+    "range": 60,
+    "attack": 10,
+    "controlDurationSeconds": 0.75,
+    "movementScale": 0,
+    "stripArmor": true
+  },
+  "apache": {
+    "cost": 70,
+    "cooldownSeconds": 85,
+    "unlockWave": 20,
+    "range": 125,
+    "attack": 5,
+    "durationSeconds": 10,
+    "prioritizeTanks": true
+  }
+}

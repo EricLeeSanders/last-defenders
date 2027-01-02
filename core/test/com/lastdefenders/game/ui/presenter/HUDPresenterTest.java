@@ -8,6 +8,8 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.badlogic.gdx.Application;
+import com.badlogic.gdx.Audio;
+import com.badlogic.gdx.Files;
 import com.badlogic.gdx.Gdx;
 import com.lastdefenders.game.model.Player;
 import com.lastdefenders.game.model.level.state.LevelStateManager;
@@ -20,12 +22,16 @@ import com.lastdefenders.sound.SoundPlayer;
 import com.lastdefenders.state.GameStateManager;
 import com.lastdefenders.state.GameStateManager.GameState;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 
 /**
  * Created by Eric on 5/30/2017.
  */
 public class HUDPresenterTest {
+
+    private static Audio previousAudio;
+    private static Files previousFiles;
 
     private GameUIStateManager gameUIStateManagerMock = mock(GameUIStateManager.class);
     private LevelStateManager levelStateManagerMock = mock(LevelStateManager.class);
@@ -37,6 +43,16 @@ public class HUDPresenterTest {
     public static void initHUDPresenterTest() {
 
         Gdx.app = mock(Application.class);
+        previousAudio = Gdx.audio;
+        previousFiles = Gdx.files;
+        Gdx.audio = mock(Audio.class);
+        Gdx.files = mock(Files.class);
+    }
+
+    @AfterAll
+    public static void restoreGdxServices() {
+        Gdx.audio = previousAudio;
+        Gdx.files = previousFiles;
     }
 
     private HUDPresenter createHUDPresenter() {
@@ -283,11 +299,14 @@ public class HUDPresenterTest {
         doReturn(GameUIState.STANDBY).when(gameUIStateManagerMock).getState();
         doReturn(100).when(playerMock).getMoney();
         doReturn(10).when(playerMock).getLives();
+        doReturn(40).when(playerMock).getCommandPoints();
+        doReturn(100).when(playerMock).getMaximumCommandPoints();
         doReturn(20).when(playerMock).getWaveCount();
 
         hudPresenter.setView(hudView);
 
         verify(hudView, times(1)).setMoney("100");
+        verify(hudView, times(1)).setCommandPoints("40/100");
         verify(hudView, times(1)).setLives("10");
         verify(hudView, times(1)).setWaveCount("20/20");
 

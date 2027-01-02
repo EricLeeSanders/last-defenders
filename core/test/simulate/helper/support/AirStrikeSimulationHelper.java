@@ -8,7 +8,6 @@ import com.lastdefenders.game.helper.CollisionDetection;
 import com.lastdefenders.game.model.Player;
 import com.lastdefenders.game.model.actor.combat.enemy.Enemy;
 import com.lastdefenders.game.model.actor.support.AirStrike;
-import com.lastdefenders.game.model.actor.support.SupportActorCooldown;
 import com.lastdefenders.game.service.actorplacement.SupportActorPlacement;
 import com.lastdefenders.game.service.validator.SupportActorValidator;
 import com.lastdefenders.game.service.validator.ValidationResponseEnum;
@@ -29,11 +28,9 @@ public class AirStrikeSimulationHelper{
 
     private final float minEnemyDistanceForAirStrike;
 
-    private SupportActorCooldown cooldown = new SupportActorCooldown(AirStrike.COOLDOWN_TIME);
     private SupportActorValidator validator;
 
     private GameStage gameStage;
-    private Player player;
     private SupportActorPlacement supportActorPlacement;
 
     private WaveState currentWaveState;
@@ -42,9 +39,8 @@ public class AirStrikeSimulationHelper{
         minEnemyDistanceForAirStrike = gameStage.getMap().getPathDistance() * ENEMY_DISTANCE_FOR_AIR_STRIKE_MOD;
 
         this.gameStage = gameStage;
-        this.player = player;
         this.supportActorPlacement = gameStage.getSupportActorPlacement();
-        this.validator = new SupportActorValidator(AirStrike.COST, cooldown, player);
+        this.validator = gameStage.getSupportActorValidatorMap().get(AirStrike.class);
 
     }
 
@@ -58,9 +54,7 @@ public class AirStrikeSimulationHelper{
                     supportActorPlacement.setPlacement(UtilPool.getVector2(bestLocations.get(i)));
                 }
                 supportActorPlacement.finish();
-                player.spendMoney(AirStrike.COST);
                 currentWaveState.addSupportState(new AirStrikeState(bestLocations));
-                validator.beginCooldown();
             }
         }
     }

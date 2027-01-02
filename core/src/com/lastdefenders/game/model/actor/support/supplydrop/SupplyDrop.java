@@ -21,10 +21,8 @@ import com.lastdefenders.util.datastructures.Dimension;
 import com.lastdefenders.util.datastructures.pool.LDVector2;
 
 public class SupplyDrop extends SupportActor implements Pool.Poolable {
-    public static final int COST = 500;
     private static final float SUPPLYDROP_CRATE_DURATION = 1f;
     private static final float RANGE = 150f;
-    public static final float COOLDOWN_TIME = 10;
     private static final Dimension TEXTURE_SIZE = new Dimension(50, 50);
     private SupplyDropPlane plane;
     private Circle rangeCircle = new Circle();
@@ -74,12 +72,6 @@ public class SupplyDrop extends SupportActor implements Pool.Poolable {
                 }
             )
         );
-    }
-
-    @Override
-    public int getCost() {
-
-        return COST;
     }
 
     private void healActors() {

@@ -8,6 +8,7 @@ public class SupportActorCooldown extends Actor {
     private float remaining;
 
     private boolean onCooldown;
+    private boolean running = true;
 
     public SupportActorCooldown(float cooldown){
         this.cooldown = cooldown;
@@ -26,7 +27,7 @@ public class SupportActorCooldown extends Actor {
     @Override
     public void act(float delta){
 
-        if(!isOnCooldown()){
+        if(!running || !isOnCooldown()){
             return;
         }
 
@@ -42,6 +43,10 @@ public class SupportActorCooldown extends Actor {
 
     public boolean isOnCooldown(){
         return onCooldown;
+    }
+
+    public void setRunning(boolean running) {
+        this.running = running;
     }
 
 }

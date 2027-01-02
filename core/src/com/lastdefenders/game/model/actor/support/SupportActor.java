@@ -93,9 +93,6 @@ public abstract class SupportActor extends GameActor implements Pool.Poolable {
         return rangeShape;
     }
 
-    public abstract int getCost();
-
-
     public void freeActor() {
         pool.free(this);
     }

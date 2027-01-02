@@ -16,6 +16,8 @@ import com.lastdefenders.game.model.actor.support.LandMine;
 import com.lastdefenders.game.model.actor.support.SupportActor;
 import com.lastdefenders.game.model.actor.support.supplydrop.SupplyDrop;
 import com.lastdefenders.game.model.actor.support.SupportActorCooldown;
+import com.lastdefenders.game.model.command.CommandPointConfig;
+import com.lastdefenders.game.model.command.CommandPointConfig.SupportConfig;
 import com.lastdefenders.game.model.level.Level;
 import com.lastdefenders.game.model.level.Map;
 import com.lastdefenders.game.model.level.state.LevelStateManager;
@@ -75,6 +77,8 @@ public class GameStage extends Stage implements PlayerObserver {
     private EventLogger eventLogger;
     private java.util.Map<Class<? extends SupportActor>, SupportActorCooldown> supportActorCooldownMap = new HashMap<>();
     private java.util.Map<Class<? extends SupportActor>, SupportActorValidator> supportActorValidatorMap = new HashMap<>();
+    private SupportActorCooldown globalSupportCooldown;
+    private final CommandPointConfig commandPointConfig;
 
     public GameStage(LevelName levelName, Player player, ActorGroups actorGroups, AudioManager audio,
         LevelStateManager levelStateManager, GameUIStateManager uiStateManager,
@@ -91,6 +95,8 @@ public class GameStage extends Stage implements PlayerObserver {
         this.playServices = playServices;
         this.adControllerHelper = adControllerHelper;
         this.eventLogger = eventLogger;
+        this.commandPointConfig = resources.getCommandPointConfig();
+        player.initializeCommandPoints(commandPointConfig);
 
         initialize(levelName, audio);
     }
@@ -103,8 +109,7 @@ public class GameStage extends Stage implements PlayerObserver {
         createGroups();
         createFactories(audio);
         createPlacementServices(map);
-        initSupportActorCooldowns();
-        initSupportActorValidators();
+        initSupportActors();
         mapRenderer = new MapRenderer(tiledMap, resources.getTiledMapScale(), getCamera(), getBatch());
         FileWaveLoader fileWaveLoader = new FileWaveLoader(combatActorFactory, map);
         DynamicWaveLoader dynamicWaveLoader = new DynamicWaveLoader(combatActorFactory, map);
@@ -135,43 +140,21 @@ public class GameStage extends Stage implements PlayerObserver {
         Logger.info("Game Stage: placement services created");
     }
 
-    private void initSupportActorCooldowns(){
-        SupportActorCooldown apacheCooldown = createSupportActorCooldown(Apache.COOLDOWN_TIME);
-        SupportActorCooldown airStrikeCooldown = createSupportActorCooldown(AirStrike.COOLDOWN_TIME);
-        SupportActorCooldown landMineCooldown = createSupportActorCooldown(LandMine.COOLDOWN_TIME);
-        SupportActorCooldown supplyDropCooldown = createSupportActorCooldown(SupplyDrop.COOLDOWN_TIME);
-
-        supportActorCooldownMap.put(Apache.class, apacheCooldown);
-        supportActorCooldownMap.put(AirStrike.class, airStrikeCooldown);
-        supportActorCooldownMap.put(LandMine.class, landMineCooldown);
-        supportActorCooldownMap.put(SupplyDrop.class, supplyDropCooldown);
-
-        actorGroups.getCooldownGroup().addActor(apacheCooldown);
-        actorGroups.getCooldownGroup().addActor(airStrikeCooldown);
-        actorGroups.getCooldownGroup().addActor(landMineCooldown);
-        actorGroups.getCooldownGroup().addActor(supplyDropCooldown);
+    private void initSupportActors() {
+        globalSupportCooldown = new SupportActorCooldown(commandPointConfig.globalLockoutSeconds);
+        actorGroups.getCooldownGroup().addActor(globalSupportCooldown);
+        registerSupport(Apache.class, commandPointConfig.apache);
+        registerSupport(AirStrike.class, commandPointConfig.airStrike);
+        registerSupport(LandMine.class, commandPointConfig.landMine);
+        registerSupport(SupplyDrop.class, commandPointConfig.supplyDrop);
     }
 
-    private SupportActorCooldown createSupportActorCooldown(float cooldownTime){
-        SupportActorCooldown cooldown = new SupportActorCooldown(cooldownTime);
-
-        return cooldown;
-    }
-
-    private void initSupportActorValidators(){
-
-        supportActorValidatorMap.put(Apache.class, createSupportActorValidator(Apache.COST, supportActorCooldownMap.get(Apache.class)));
-        supportActorValidatorMap.put(AirStrike.class, createSupportActorValidator(AirStrike.COST, supportActorCooldownMap.get(AirStrike.class)));
-        supportActorValidatorMap.put(LandMine.class, createSupportActorValidator(LandMine.COST, supportActorCooldownMap.get(LandMine.class)));
-        supportActorValidatorMap.put(SupplyDrop.class, createSupportActorValidator(SupplyDrop.COST, supportActorCooldownMap.get(SupplyDrop.class)));
-
-    }
-
-    private SupportActorValidator createSupportActorValidator(int cost, SupportActorCooldown cooldown){
-
-        SupportActorValidator validator = new SupportActorValidator(cost, cooldown, player);
-
-        return validator;
+    private void registerSupport(Class<? extends SupportActor> type, SupportConfig config) {
+        SupportActorCooldown cooldown = new SupportActorCooldown(config.cooldownSeconds);
+        actorGroups.getCooldownGroup().addActor(cooldown);
+        supportActorCooldownMap.put(type, cooldown);
+        supportActorValidatorMap.put(type,
+            new SupportActorValidator(config, cooldown, globalSupportCooldown, player));
     }
 
     /**
@@ -184,6 +167,7 @@ public class GameStage extends Stage implements PlayerObserver {
 
         Logger.info("Game Stage: loading first wave");
         level.loadNextWave();
+        player.startCommandPointWave();
         Logger.info("Game Stage: first wave loaded");
     }
 
@@ -211,6 +195,7 @@ public class GameStage extends Stage implements PlayerObserver {
     @Override
     public void act(float delta) {
 
+        updateSupportCooldownState();
         super.act(delta);
         if (levelStateManager.getState().equals(LevelState.WAVE_IN_PROGRESS)) {
             level.update(delta);
@@ -260,6 +245,7 @@ public class GameStage extends Stage implements PlayerObserver {
 
         levelStateManager.setState(LevelState.WAVE_COMPLETED);
 
+        player.completeCommandPointWave();
         int money = (int) (WAVE_OVER_MONEY_MULTIPLIER * (float) level.getCurrentWave()) + WAVE_OVER_MONEY_ADDITION;
         player.giveMoney(money);
         player.setWaveCount(player.getWaveCount() + 1);
@@ -271,6 +257,7 @@ public class GameStage extends Stage implements PlayerObserver {
         resetTowersForNewWave();
         playServices.submitScore(GooglePlayLeaderboard.findByLevelName(level.getActiveLevel()), level.getCurrentWave());
         level.loadNextWave();
+        player.startCommandPointWave();
     }
 
     /**
@@ -279,6 +266,14 @@ public class GameStage extends Stage implements PlayerObserver {
     private boolean isLevelComplete() {
 
         return (player.getWavesCompleted() == Level.WAVE_LEVEL_WIN_LIMIT);
+    }
+
+    private void updateSupportCooldownState() {
+        boolean combatActive = levelStateManager.getState().equals(LevelState.WAVE_IN_PROGRESS);
+        for (SupportActorCooldown cooldown : supportActorCooldownMap.values()) {
+            cooldown.setRunning(combatActive);
+        }
+        globalSupportCooldown.setRunning(combatActive);
     }
 
     private void levelComplete() {

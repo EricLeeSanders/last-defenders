@@ -28,8 +28,6 @@ public class AirStrike extends CombatSupportActor implements IRocket {
 
     public static final float AIRSTRIKE_RADIUS = 60;
     public static final float AIRSTRIKE_DURATION = 2.5f;
-    public static final int COST = 1000;
-    public static final float COOLDOWN_TIME = 30;
     private static final float ATTACK = 10f;
     public static final int MAX_AIRSTRIKES = 3;
 
@@ -127,12 +125,6 @@ public class AirStrike extends CombatSupportActor implements IRocket {
             location.clear();
         }
         super.reset();
-    }
-
-    @Override
-    public int getCost() {
-
-        return COST;
     }
 
 

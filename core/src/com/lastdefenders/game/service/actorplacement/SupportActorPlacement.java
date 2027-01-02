@@ -1,11 +1,6 @@
 package com.lastdefenders.game.service.actorplacement;
 
-import com.badlogic.gdx.math.Vector2;
-import com.lastdefenders.game.model.actor.GameActor;
-import com.lastdefenders.game.model.actor.support.Apache;
-import com.lastdefenders.game.model.actor.support.CombatSupportActor;
 import com.lastdefenders.game.model.actor.support.SupportActor;
-import com.lastdefenders.game.model.actor.support.supplydrop.SupplyDrop;
 import com.lastdefenders.game.service.factory.SupportActorFactory;
 import com.lastdefenders.game.service.validator.SupportActorValidator;
 import com.lastdefenders.game.service.validator.ValidationResponseEnum;
@@ -17,6 +12,7 @@ public class SupportActorPlacement {
     private SupportActorFactory factory;
     private Map<Class<? extends SupportActor>, SupportActorValidator> validatorsMap;
     private SupportActor currentSupportActor;
+    private boolean placementComplete;
 
     public SupportActorPlacement(SupportActorFactory factory,
             Map<Class<? extends SupportActor>, SupportActorValidator> validatorsMap){
@@ -40,6 +36,7 @@ public class SupportActorPlacement {
         if (validationResponse == ValidationResponseEnum.OK) {
             currentSupportActor = factory.loadSupportActor(type, true);
             currentSupportActor.initialize();
+            placementComplete = false;
         } else {
             throw new IllegalStateException("Can't create " + type.getSimpleName() + ". Validation Response: " + validationResponse);
         }
@@ -49,23 +46,24 @@ public class SupportActorPlacement {
     public boolean setPlacement(LDVector2 clickCoords) {
 
         if (supportActorValidState()) {
-            return currentSupportActor.setPlacement(clickCoords);
+            placementComplete = currentSupportActor.setPlacement(clickCoords);
+            return placementComplete;
         }
         return false;
     }
 
 
     public void finish() {
-
-        Logger.info("SupportActorPlacement: Finishing Support Actor Placement");
-        if (supportActorValidState()) {
-            currentSupportActor.ready();
-            validatorsMap.get(currentSupportActor.getClass()).beginCooldown();
-            currentSupportActor = null;
-            Logger.info("SupportActorPlacement: Support Actor Placement Finished");
-        } else {
-            Logger.info("SupportActorPlacement: Cannot finish support actor placement");
+        if (!isCurrentSupportActor() || !placementComplete) {
+            return;
         }
+        SupportActorValidator validator = validatorsMap.get(currentSupportActor.getClass());
+        if (!validator.activate()) {
+            removeCurrentSupportActor();
+            return;
+        }
+        currentSupportActor.ready();
+        currentSupportActor = null;
     }
 
     public boolean supportActorValidState(){
@@ -90,5 +88,17 @@ public class SupportActorPlacement {
     public SupportActor getCurrentSupportActor() {
 
         return currentSupportActor;
+    }
+
+    public int getCommandPointCost(Class<? extends SupportActor> type) {
+        return validatorsMap.get(type).getCost();
+    }
+
+    public int getUnlockWave(Class<? extends SupportActor> type) {
+        return validatorsMap.get(type).getUnlockWave();
+    }
+
+    public float getGlobalCooldownRemaining(Class<? extends SupportActor> type) {
+        return validatorsMap.get(type).getGlobalCooldownRemaining();
     }
 }

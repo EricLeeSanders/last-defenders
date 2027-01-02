@@ -32,6 +32,7 @@ public class HUDView extends Group implements IHUDView {
     private ImageButton btnPause;
     private ImageButton btnResume;
     private Label lblMoney;
+    private Label lblSupportPoints;
     private Label lblLives;
     private Label lblWaveCount;
     private Label lblPaused;
@@ -156,14 +157,23 @@ public class HUDView extends Group implements IHUDView {
         lblMoney = new Label("0", skin);
         lblMoney.setAlignment(Align.left);
         lblMoney.setFontScale(0.5f * resources.getFontScale());
-        statsTable.add(lblMoney).size(72, 19);
+        statsTable.add(lblMoney).height(19).spaceRight(8);
+
+        Image imgSupportPoints = new Image(skin.getAtlas().findRegion("support-points"));
+        imgSupportPoints.setScaling(Scaling.fit);
+        statsTable.add(imgSupportPoints).size(28, 32).padRight(3);
+
+        lblSupportPoints = new Label("0/0", skin);
+        lblSupportPoints.setAlignment(Align.left);
+        lblSupportPoints.setFontScale(0.5f * resources.getFontScale());
+        statsTable.add(lblSupportPoints).size(90, 19);
 
         statsTable.row();
 
         lblWaveCount = new Label("0", skin);
         lblWaveCount.setAlignment(Align.left);
         lblWaveCount.setFontScale(0.5f * resources.getFontScale());
-        statsTable.add(lblWaveCount).size(145, 19).colspan(4).padTop(5);
+        statsTable.add(lblWaveCount).size(235, 19).colspan(6).padTop(5);
         statsTable.top().left();
     }
 
@@ -265,6 +275,11 @@ public class HUDView extends Group implements IHUDView {
     public void setMoney(String money) {
 
         lblMoney.setText(money);
+    }
+
+    @Override
+    public void setCommandPoints(String commandPoints) {
+        lblSupportPoints.setText(commandPoints);
     }
 
     @Override
